@@ -1,0 +1,74 @@
+name: Build Migu supplemental MSCP
+
+on:
+  push:
+    branches:
+      - feat/supplemental-migu-source
+    paths:
+      - 'source-packs/supplemental-migu/**'
+      - '.github/workflows/migu-supplemental.yml'
+      - 'source-sdk/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'settings.gradle.kts'
+      - 'build.gradle.kts'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migu-supplemental-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '25.0.2+10'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+          dependency-graph: disabled
+          validate-wrappers: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platforms;android-37.0" "build-tools;36.0.0"
+
+      - name: Build host Source SDK AAR
+        run: |
+          ./gradlew :source-sdk:assembleRelease --no-daemon --stacktrace \
+            "-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+
+      - name: Build standalone MSCP
+        run: |
+          ./gradlew -p source-packs/supplemental-migu \
+            -PsourceSdk=../../source-sdk/build/outputs/aar/source-sdk-release.aar \
+            packageMscp --no-daemon --stacktrace \
+            "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+
+      - name: Upload MSCP artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: musicone-migu-supplemental-mscp
+          path: source-packs/supplemental-migu/build/outputs/migu-supplemental.mscp
+          if-no-files-found: error
+          retention-days: 14
