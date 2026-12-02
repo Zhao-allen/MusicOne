@@ -1,6 +1,7 @@
 package com.musicone.ui.sources
 
 import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -41,8 +42,13 @@ internal fun SourceManagementScreen(
             importing = true
             try { withContext(Dispatchers.IO) { controller.importDocument(context, uri, allowDowngrade = true) } }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-            catch (failure: Exception) {
-                error = failure.message ?: "音源导入失败"
+            catch (failure: Throwable) {
+                // DexClassLoader / DEX 验证失败可能抛出 LinkageError（不是 Exception）。
+                // 原先只捕获 Exception 会让错误逃出协程，表现为选中文件后整个应用直接退出。
+                if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
+                Log.e("SourceImport", "音源包导入或隔离加载失败", failure)
+                val detail = failure.message?.takeIf { it.isNotBlank() } ?: failure.javaClass.simpleName
+                error = "音源包导入失败（${failure.javaClass.simpleName}）：$detail"
             } finally { importing = false }
         }
     }
