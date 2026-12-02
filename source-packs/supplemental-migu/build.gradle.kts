@@ -71,6 +71,7 @@ androidComponents.onVariants { variant ->
 
 dependencies {
     compileOnly("org.jetbrains.kotlin:kotlin-stdlib:2.3.21")
+    compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     compileOnly(files(providers.gradleProperty("sourceSdk")
         .getOrElse("../../source-sdk/build/outputs/aar/source-sdk-release.aar")))
     compileOnly("androidx.compose.runtime:runtime:1.11.4")
