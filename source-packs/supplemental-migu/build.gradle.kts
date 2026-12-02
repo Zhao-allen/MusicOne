@@ -83,13 +83,16 @@ dependencies {
 tasks.register("packageMscp") {
     dependsOn("assembleRelease")
     doLast {
-        val apk = layout.buildDirectory.file("outputs/apk/release/supplemental-migu-release-unsigned.apk").get().asFile
-        val signedApk = layout.buildDirectory.file("outputs/apk/release/supplemental-migu-release.apk").get().asFile
-        val input = if (signedApk.exists()) signedApk else apk
-        check(input.exists()) { "Release APK not found; inspect assembleRelease output." }
+        val releaseDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
+        val candidates = releaseDir.listFiles()
+            ?.filter { it.isFile && it.extension.equals("apk", ignoreCase = true) }
+            .orEmpty()
+        check(candidates.size == 1) {
+            "Expected exactly one release APK in $releaseDir, found: ${candidates.map { it.name }}"
+        }
         val output = layout.buildDirectory.file("outputs/migu-supplemental.mscp").get().asFile
         output.parentFile.mkdirs()
-        input.copyTo(output, overwrite = true)
+        candidates.single().copyTo(output, overwrite = true)
         logger.lifecycle("MSCP package created: ${output.absolutePath}")
     }
 }
