@@ -54,7 +54,7 @@ class MiguSupplementalSource : SourceEntry {
                     val title = item.optString("songName").ifBlank { "未知歌曲" }
                     val artistText = item.optString("artist")
                     val artists = artistText.split(",", "、", "/").map { it.trim() }.filter { it.isNotEmpty() }
-                    val cpid = item.optString("copyrightId").takeIf { it.isNotBlank() } ?: id
+                    val cpid = item.optString("copyrightId").takeIf { it.isNotBlank() && it != "null" } ?: id
                     val artwork = item.optString("cover").takeIf { it.startsWith("http") }
                     val track = SourceTrack(
                         identity = TrackIdentity(descriptor.id, null, id),
@@ -103,7 +103,7 @@ class MiguSupplementalSource : SourceEntry {
             ).optJSONObject("data") ?: throw IllegalStateException("咪咕未返回歌曲播放信息")
             val audioUrl = sequenceOf("listenUrl", "listenQq", "lisCr")
                 .map { detail.optString(it) }
-                .firstOrNull { it.startsWith("https://") || it.startsWith("http://") }
+                .firstOrNull { it.startsWith("https://") }
                 ?: throw IllegalStateException("该歌曲当前没有可用的标准音质播放地址")
             return SourcePlaybackResource(
                 address = PlaybackAddress(
