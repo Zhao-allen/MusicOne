@@ -41,3 +41,5 @@ source-packs/supplemental-migu/build/outputs/migu-supplemental.mscp
 这是第一阶段代码骨架，尚未通过云端 Gradle 编译，也尚未在 MusicOne 宿主中安装验证。咪咕接口可能变更、限制请求或对部分歌曲不返回可用地址；接口返回地址不等于所有歌曲都可播放。
 
 下一阶段必须完成：编译检查 → 包清单/签名检查 → 宿主安装识别 → 搜索结果核对 → 实际播放与切歌测试。测试失败时修复本包，不修改当前可正常播放的主程序版本。
+
+> CI 构建由仓库内的 `migu-supplemental.yml` 工作流执行；构建产物仅用于后续兼容性测试。
