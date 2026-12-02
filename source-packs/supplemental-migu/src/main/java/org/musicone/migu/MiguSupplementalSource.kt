@@ -19,7 +19,7 @@ class MiguSupplementalSource : SourceEntry {
         name = "咪咕音乐（补充）",
         kind = SourceKind.SUPPLEMENTAL,
         versionCode = 1,
-        versionName = "1.0.0",
+        versionName = "1.0.1",
         capabilities = setOf(SourceCapability.SEARCH, SourceCapability.PLAYBACK),
         useCustomPages = false,
     )
